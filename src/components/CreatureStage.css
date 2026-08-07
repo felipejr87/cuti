@@ -1,0 +1,84 @@
+.creature-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.creature-portrait,
+.creature-portrait-fallback {
+  width: min(70vw, 320px);
+  height: min(70vw, 320px);
+  object-fit: contain;
+  animation: creature-breathe var(--idle-duration, 2.4s) ease-in-out infinite;
+  transform: rotate(var(--posture-rotate, 0deg));
+  transition: transform 0.6s ease, filter 0.6s ease;
+}
+
+.creature-portrait-fallback {
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+}
+
+.creature-egg-placeholder {
+  width: min(50vw, 220px);
+  height: min(50vw, 220px);
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+  animation: creature-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes creature-breathe {
+  0%, 100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.03;
+  }
+}
+
+.creature-speech {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 260px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  animation: creature-speech-fade 2.5s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes creature-speech-fade {
+  0% { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.creature-critical-alert {
+  position: absolute;
+  top: 12%;
+  right: 18%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  box-shadow: 0 0 12px 4px var(--color-danger);
+  animation: creature-alert-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes creature-alert-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}

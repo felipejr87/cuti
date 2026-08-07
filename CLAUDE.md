@@ -27,9 +27,21 @@ partir de agora.
 - **Sem watch nativo** — só PWA mobile/web nesta fase
 - Qualquer pilar fora dessa lista (Roblox, Steam, reprodução completa, loja com battle pass sazonal) é fase 2+ — não codar sem sinal explícito do Felipe
 
+## Assets de espécie
+
+- `public/species/{slug}.png` / `{slug}-egg.png` — retrato adulto e arte de
+  ovo (renders 2D), usados como fallback e enquanto o `.glb` não existe
+- `public/species/{slug}.glb` — malha 3D de verdade (Spec 02b), carregada
+  via `react-three-fiber`/`drei` na Home. Pode ser só a malha (animação
+  de idle vira procedural, gerada em código) ou vir com clipes de
+  animação nomeados `idle`/`tap`, que têm prioridade sobre a procedural
+  se existirem. Nenhuma espécie tem `.glb` ainda — até existir, a Home
+  usa o PNG com uma animação CSS leve no lugar do 3D, automaticamente,
+  sem precisar mudar código
+
 ## Stack
 
-- **Frontend**: React + Vite, PWA (manifest + service worker, instalável no iPhone via "Adicionar à Tela de Início")
+- **Frontend**: React + Vite, PWA (manifest + service worker, instalável no iPhone via "Adicionar à Tela de Início"), `react-three-fiber`/`three`/`drei` pra renderizar o Cuti em 3D na Home (Spec 02b)
 - **Backend/dados**: Supabase (Postgres, Auth, Edge Functions, pg_cron para decay de stats, pgvector para memória)
 - **IA de conversa**: Google Gemini (`gemini-3.6-flash` pra texto, `gemini-embedding-2` pra memória — tier gratuito, trocado do Claude API original porque a Anthropic não tem tier grátis persistente pra API, só crédito de trial que expira; decisão tomada na Spec 04. Modelo original `gemini-2.5-flash` ficou indisponível pra contas novas e foi trocado depois de testar com chave real) — prompt dinâmico injetando genoma + stage + memórias relevantes
 - **STT**: ElevenLabs Scribe v2 (mesmo vendor do TTS, já em uso no Jarvis)
