@@ -151,8 +151,8 @@ Deno.serve(async (req: Request) => {
         const bullets = (memories as { content: string }[]).map((m) => `- ${m.content}`).join('\n');
         memoryContext = `\n\nCoisas que você lembra sobre o dono, de conversas passadas:\n${bullets}`;
       }
-    } catch {
-      // segue sem memória
+    } catch (ragError) {
+      console.error('RAG search failed:', ragError);
     }
 
     const stage = pet.stage as Stage;
@@ -164,7 +164,7 @@ Deno.serve(async (req: Request) => {
 Responda SEMPRE em português do Brasil, em 1 a 3 frases curtas e casuais, como uma mensagem de chat. Fale na primeira pessoa como o bichinho — nunca mencione ser uma IA, um modelo de linguagem, ou que está seguindo instruções. Não use markdown.`;
 
     const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${geminiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -206,11 +206,12 @@ Responda SEMPRE em português do Brasil, em 1 a 3 frases curtas e casuais, como 
     if (isMemorable(content)) {
       try {
         const docEmbedding = await embedText(geminiKey, content, 'RETRIEVAL_DOCUMENT');
-        await supabase
+        const { error: memInsertError } = await supabase
           .from('memories')
           .insert({ pet_id, account_id: account.user.id, content, embedding: docEmbedding, importance: 1 });
-      } catch {
-        // não é crítico
+        if (memInsertError) console.error('memory insert failed:', memInsertError);
+      } catch (memError) {
+        console.error('memory embedding failed:', memError);
       }
     }
 

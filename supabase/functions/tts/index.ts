@@ -3,9 +3,23 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Voz placeholder da biblioteca da ElevenLabs ("Rachel") — trocável
-// depois sem migração, nenhuma "voz do Cuti" foi definida ainda.
-const DEFAULT_VOICE_ID = '21m00Tcm4TlvDq8ikWAM';
+// Não dá pra fixar um voice_id da "voice library" — planos free da
+// ElevenLabs bloqueiam vozes de biblioteca via API (só plano pago).
+// Em vez de chutar um ID e travar dependendo do plano da conta, busca
+// as vozes que a própria conta já tem acesso e usa a primeira.
+async function getAccessibleVoiceId(apiKey: string): Promise<string> {
+  const res = await fetch('https://api.elevenlabs.io/v1/voices', {
+    headers: { 'xi-api-key': apiKey },
+  });
+  if (!res.ok) throw new Error(`ElevenLabs voices error: ${await res.text()}`);
+  const data = await res.json();
+  const voices = data?.voices as { voice_id: string; category?: string }[] | undefined;
+  if (!voices || voices.length === 0) {
+    throw new Error('nenhuma voz disponível nessa conta ElevenLabs');
+  }
+  const premade = voices.find((v) => v.category === 'premade');
+  return (premade ?? voices[0]).voice_id;
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
@@ -29,8 +43,18 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    let voiceId: string;
+    try {
+      voiceId = await getAccessibleVoiceId(elevenlabsKey);
+    } catch (voiceErr) {
+      return new Response(JSON.stringify({ error: `Não consegui achar uma voz disponível: ${voiceErr}` }), {
+        status: 502,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+      });
+    }
+
     const ttsResponse = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${DEFAULT_VOICE_ID}`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
       {
         method: 'POST',
         headers: {
