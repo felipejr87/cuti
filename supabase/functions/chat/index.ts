@@ -16,6 +16,20 @@ const STAGE_TONE: Record<Stage, string> = {
   idoso: 'fala mais devagar, é manso, gosta de atenção e companhia',
 };
 
+// Heurística simples de importância (ROADMAP permite): mensagens curtas
+// ou saudações triviais não viram memória, só o resto.
+const TRIVIAL_PATTERNS = [
+  'oi', 'olá', 'ola', 'e ai', 'eai', 'tudo bem', 'tudo bom', 'como vai',
+  'bom dia', 'boa tarde', 'boa noite', 'obrigado', 'obrigada', 'valeu',
+  'tchau', 'até mais', 'ate mais', 'kkkk', 'haha', 'rs',
+];
+
+function isMemorable(content: string): boolean {
+  const normalized = content.trim().toLowerCase().replace(/[!?.,]/g, '');
+  if (normalized.length <= 20) return false;
+  return !TRIVIAL_PATTERNS.some((p) => normalized === p || normalized.startsWith(`${p} `));
+}
+
 function genomeToPersonality(genome: Genome): string {
   const traits: string[] = [];
   if (genome.sociabilidade >= 65) traits.push('gosta de conversar bastante, é caloroso e puxa assunto');
@@ -27,6 +41,27 @@ function genomeToPersonality(genome: Genome): string {
   if (genome.energia >= 65) traits.push('é animado, fala rápido e entusiasmado');
   else if (genome.energia <= 35) traits.push('é mais calmo e fala devagar');
   return traits.length > 0 ? traits.join('; ') : 'tem uma personalidade equilibrada, sem traços muito marcantes';
+}
+
+async function embedText(
+  apiKey: string,
+  text: string,
+  taskType: 'RETRIEVAL_QUERY' | 'RETRIEVAL_DOCUMENT',
+): Promise<number[]> {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        content: { parts: [{ text }] },
+        embedContentConfig: { outputDimensionality: 1536, taskType },
+      }),
+    },
+  );
+  if (!res.ok) throw new Error(`Gemini embed error: ${await res.text()}`);
+  const data = await res.json();
+  return data.embedding.values as number[];
 }
 
 Deno.serve(async (req: Request) => {
@@ -101,11 +136,30 @@ Deno.serve(async (req: Request) => {
 
     const orderedHistory = (history ?? []).reverse();
 
+    // RAG: busca memórias parecidas com a mensagem atual pra injetar no
+    // prompt. Se a busca falhar (embedding fora do ar, etc.), o chat
+    // segue sem memória em vez de travar — é um extra, não o core.
+    let memoryContext = '';
+    try {
+      const queryEmbedding = await embedText(geminiKey, content, 'RETRIEVAL_QUERY');
+      const { data: memories } = await supabase.rpc('match_memories', {
+        query_embedding: queryEmbedding,
+        match_pet_id: pet_id,
+        match_count: 3,
+      });
+      if (memories && memories.length > 0) {
+        const bullets = (memories as { content: string }[]).map((m) => `- ${m.content}`).join('\n');
+        memoryContext = `\n\nCoisas que você lembra sobre o dono, de conversas passadas:\n${bullets}`;
+      }
+    } catch {
+      // segue sem memória
+    }
+
     const stage = pet.stage as Stage;
     const species = pet.species as { name: string; rarity: string } | null;
     const personality = genomeToPersonality(pet.genome as Genome);
 
-    const systemPrompt = `Você é ${pet.name}, um bichinho de estimação digital da espécie ${species?.name ?? 'desconhecida'}. Estágio de vida: ${stage} — ${STAGE_TONE[stage]}. Personalidade (moldada pelo genoma): ${personality}.
+    const systemPrompt = `Você é ${pet.name}, um bichinho de estimação digital da espécie ${species?.name ?? 'desconhecida'}. Estágio de vida: ${stage} — ${STAGE_TONE[stage]}. Personalidade (moldada pelo genoma): ${personality}.${memoryContext}
 
 Responda SEMPRE em português do Brasil, em 1 a 3 frases curtas e casuais, como uma mensagem de chat. Fale na primeira pessoa como o bichinho — nunca mencione ser uma IA, um modelo de linguagem, ou que está seguindo instruções. Não use markdown.`;
 
@@ -146,6 +200,19 @@ Responda SEMPRE em português do Brasil, em 1 a 3 frases curtas e casuais, como 
       .from('conversations')
       .insert({ pet_id, account_id: account.user.id, role: 'pet', content: reply, input_mode: 'text' });
     if (insertPetError) throw insertPetError;
+
+    // Guarda a mensagem do dono como memória se passar na heurística de
+    // importância — best effort, não deve travar a resposta se falhar.
+    if (isMemorable(content)) {
+      try {
+        const docEmbedding = await embedText(geminiKey, content, 'RETRIEVAL_DOCUMENT');
+        await supabase
+          .from('memories')
+          .insert({ pet_id, account_id: account.user.id, content, embedding: docEmbedding, importance: 1 });
+      } catch {
+        // não é crítico
+      }
+    }
 
     return new Response(JSON.stringify({ reply }), {
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
