@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabaseClient';
 import { AuthScreen } from './components/AuthScreen';
-import { HomePlaceholder } from './components/HomePlaceholder';
+import { Home } from './components/Home';
 import { BirthScreen } from './components/BirthScreen';
 import type { Pet } from './lib/types';
 
@@ -43,7 +43,7 @@ function App() {
     return <BirthScreen ownerAccountId={session.user.id} onBorn={(newPet) => setPet(newPet)} />;
   }
 
-  return <HomePlaceholder pet={pet} />;
+  return <Home pet={pet} />;
 }
 
 export default App;
