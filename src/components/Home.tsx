@@ -28,19 +28,26 @@ const ACTIONS: { action: Action; label: string }[] = [
 
 export function Home({ pet }: { pet: Pet }) {
   const [stats, setStats] = useState<PetStats | null>(null);
+  const [statsError, setStatsError] = useState(false);
   const [pending, setPending] = useState<Action | null>(null);
   const [view, setView] = useState<'home' | 'chat' | 'encounter'>('home');
   const flavorLine = useMemo(() => pickFlavorLine(pet.stage), [pet.stage]);
   const silhouetteOpacity = (STAGE_ORDER.indexOf(pet.stage) + 1) / STAGE_ORDER.length;
 
-  useEffect(() => {
+  function loadStats() {
+    setStatsError(false);
     supabase
       .from('pet_stats')
       .select('pet_id, fome, humor, energia, higiene')
       .eq('pet_id', pet.id)
       .single()
-      .then(({ data }) => setStats(data));
-  }, [pet.id]);
+      .then(({ data, error }) => {
+        if (error || !data) setStatsError(true);
+        else setStats(data);
+      });
+  }
+
+  useEffect(loadStats, [pet.id]);
 
   async function handleAction(action: Action) {
     if (!stats || pending) return;
@@ -92,6 +99,15 @@ export function Home({ pet }: { pet: Pet }) {
           <StatBar label="Humor" value={stats.humor} colorVar="--color-stat-humor" />
           <StatBar label="Energia" value={stats.energia} colorVar="--color-stat-energia" />
           <StatBar label="Higiene" value={stats.higiene} colorVar="--color-stat-higiene" />
+        </div>
+      )}
+
+      {statsError && (
+        <div className="home-stats-error">
+          <p>não consegui carregar os status — verifique sua conexão</p>
+          <button type="button" className="home-retry" onClick={loadStats}>
+            Tentar de novo
+          </button>
         </div>
       )}
 

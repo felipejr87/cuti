@@ -4,6 +4,7 @@ import { supabase } from './lib/supabaseClient';
 import { AuthScreen } from './components/AuthScreen';
 import { Home } from './components/Home';
 import { BirthScreen } from './components/BirthScreen';
+import { LoadingScreen } from './components/LoadingScreen';
 import type { Pet } from './lib/types';
 
 function App() {
@@ -40,9 +41,9 @@ function App() {
       .then(({ data }) => setPet(data as Pet | null));
   }, [session]);
 
-  if (sessionLoading) return null;
+  if (sessionLoading) return <LoadingScreen />;
   if (!session) return <AuthScreen />;
-  if (pet === undefined) return null;
+  if (pet === undefined) return <LoadingScreen />;
   if (pet === null) {
     return <BirthScreen ownerAccountId={session.user.id} onBorn={(newPet) => setPet(newPet)} />;
   }

@@ -5,6 +5,23 @@ import './AuthScreen.css';
 
 type Mode = 'login' | 'signup';
 
+function translateAuthError(message: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes('failed to fetch') || lower.includes('network')) {
+    return 'sem conexão com a internet — verifique sua rede e tente de novo';
+  }
+  if (lower.includes('invalid login credentials')) {
+    return 'e-mail ou senha incorretos';
+  }
+  if (lower.includes('already registered') || lower.includes('already exists')) {
+    return 'já existe uma conta com esse e-mail — tenta entrar em vez de criar uma nova';
+  }
+  if (lower.includes('password') && lower.includes('6 characters')) {
+    return 'a senha precisa ter pelo menos 6 caracteres';
+  }
+  return 'não foi possível completar a ação, tenta de novo';
+}
+
 export function AuthScreen() {
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
@@ -28,13 +45,14 @@ export function AuthScreen() {
         : await supabase.auth.signInWithPassword({ email, password });
 
     setLoading(false);
-    if (error) setError(error.message);
+    if (error) setError(translateAuthError(error.message));
   }
 
   return (
     <div className="auth-screen">
       <div className="auth-card">
         <h1 className="auth-title">Cuti</h1>
+        <p className="auth-tagline">O bichinho digital que te conhece de verdade.</p>
         <p className="auth-subtitle">
           {mode === 'login' ? 'Entrar na sua conta' : 'Criar conta'}
         </p>

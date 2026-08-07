@@ -22,8 +22,15 @@
   color: var(--color-primary);
 }
 
+.auth-tagline {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+}
+
 .auth-subtitle {
-  margin: var(--space-1) 0 var(--space-5);
+  margin: var(--space-3) 0 var(--space-5);
   color: var(--color-text-muted);
 }
 
