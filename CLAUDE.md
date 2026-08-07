@@ -11,10 +11,17 @@ Felipe e um amigo, no iPhone, nesta primeira rodada. Cuidados clássicos +
 conversa por voz/texto com IA + genoma comportamental + memória real +
 vínculo com atrito genuíno.
 
+## Nomenclatura
+
+O bichinho se chama **Cuti** (singular) — **Cutties** no plural, quando
+o texto se refere a mais de um (ex: encontro social entre dois
+donos). Decisão do Felipe, aplicada em toda a UI e nos prompts de IA a
+partir de agora.
+
 ## Escopo travado do MVP (não expandir sem confirmação)
 
 - **1 espécie**: classe Mamíferos, 3 raridades (Nubo comum, Tarsi raro, Ossi épico)
-- **Sem perda permanente** — negligência deixa o bichinho triste/fechado, não mata
+- **Sem perda permanente** — negligência deixa o Cuti triste/fechado, não mata
 - **Sem BLE real** — encontro social simulado por código de sala/QR
 - **Sem biometria de voz real** — identidade resolvida por login de conta; voz é conversa (STT+TTS), não reconhecimento de locutor
 - **Sem watch nativo** — só PWA mobile/web nesta fase
@@ -24,7 +31,7 @@ vínculo com atrito genuíno.
 
 - **Frontend**: React + Vite, PWA (manifest + service worker, instalável no iPhone via "Adicionar à Tela de Início")
 - **Backend/dados**: Supabase (Postgres, Auth, Edge Functions, pg_cron para decay de stats, pgvector para memória)
-- **IA de conversa**: Google Gemini (`gemini-2.5-flash`, tier gratuito — trocado do Claude API original porque a Anthropic não tem tier grátis persistente pra API, só crédito de trial que expira; decisão tomada na Spec 04) — prompt dinâmico injetando genoma + stage + memórias relevantes
+- **IA de conversa**: Google Gemini (`gemini-3.6-flash` pra texto, `gemini-embedding-2` pra memória — tier gratuito, trocado do Claude API original porque a Anthropic não tem tier grátis persistente pra API, só crédito de trial que expira; decisão tomada na Spec 04. Modelo original `gemini-2.5-flash` ficou indisponível pra contas novas e foi trocado depois de testar com chave real) — prompt dinâmico injetando genoma + stage + memórias relevantes
 - **STT**: ElevenLabs Scribe v2 (mesmo vendor do TTS, já em uso no Jarvis)
 - **TTS**: ElevenLabs, modelo `eleven_turbo_v2_5`, mesma lógica de voz já usada no Jarvis
 - **Hospedagem**: a definir na Spec 00 (Vercel ou Netlify são compatíveis com PWA + Supabase)

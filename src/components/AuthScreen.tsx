@@ -52,7 +52,7 @@ export function AuthScreen() {
     <div className="auth-screen">
       <div className="auth-card">
         <h1 className="auth-title">Cuti</h1>
-        <p className="auth-tagline">O bichinho digital que te conhece de verdade.</p>
+        <p className="auth-tagline">Seu Cuti, o companheiro digital que te conhece de verdade.</p>
         <p className="auth-subtitle">
           {mode === 'login' ? 'Entrar na sua conta' : 'Criar conta'}
         </p>

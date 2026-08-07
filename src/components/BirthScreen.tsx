@@ -79,7 +79,7 @@ export function BirthScreen({
       .single();
 
     if (petError || !pet) {
-      setError(petError?.message ?? 'Não foi possível criar o bichinho.');
+      setError(petError?.message ?? 'Não foi possível criar o Cuti.');
       setSaving(false);
       return;
     }
@@ -141,7 +141,7 @@ export function BirthScreen({
           <p className="confirm-warning">Essa escolha é definitiva — sem re-roll.</p>
           <form className="confirm-form" onSubmit={handleConfirm}>
             <label className="confirm-field">
-              <span>Nome do seu bichinho</span>
+              <span>Nome do seu Cuti</span>
               <input
                 type="text"
                 required

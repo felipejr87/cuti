@@ -109,7 +109,7 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (petError || !pet) {
-      return new Response(JSON.stringify({ error: 'bichinho não encontrado' }), {
+      return new Response(JSON.stringify({ error: 'Cuti não encontrado' }), {
         status: 404,
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
       });
@@ -159,9 +159,9 @@ Deno.serve(async (req: Request) => {
     const species = pet.species as { name: string; rarity: string } | null;
     const personality = genomeToPersonality(pet.genome as Genome);
 
-    const systemPrompt = `Você é ${pet.name}, um bichinho de estimação digital da espécie ${species?.name ?? 'desconhecida'}. Estágio de vida: ${stage} — ${STAGE_TONE[stage]}. Personalidade (moldada pelo genoma): ${personality}.${memoryContext}
+    const systemPrompt = `Você é ${pet.name}, um Cuti da espécie ${species?.name ?? 'desconhecida'}. Estágio de vida: ${stage} — ${STAGE_TONE[stage]}. Personalidade (moldada pelo genoma): ${personality}.${memoryContext}
 
-Responda SEMPRE em português do Brasil, em 1 a 3 frases curtas e casuais, como uma mensagem de chat. Fale na primeira pessoa como o bichinho — nunca mencione ser uma IA, um modelo de linguagem, ou que está seguindo instruções. Não use markdown.`;
+Responda SEMPRE em português do Brasil, em 1 a 3 frases curtas e casuais, como uma mensagem de chat. Fale na primeira pessoa como o Cuti — nunca mencione ser uma IA, um modelo de linguagem, ou que está seguindo instruções. Não use markdown.`;
 
     const geminiResponse = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${geminiKey}`,

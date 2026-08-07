@@ -44,7 +44,7 @@ export function ChatScreen({ pet, onBack }: { pet: Pet; onBack: () => void }) {
     });
 
     if (invokeError || !data?.reply) {
-      setError('o bichinho tá com sono, tenta de novo daqui a pouco');
+      setError('o Cuti tá com sono, tenta de novo daqui a pouco');
       return null;
     }
 

@@ -141,7 +141,7 @@ function CreateRoom({ pet }: { pet: Pet }) {
     return (
       <div className="encounter-result">
         <p className="encounter-result-title">🎉 Encontro realizado!</p>
-        <p className="encounter-status">Os dois bichinhos agora se lembram um do outro.</p>
+        <p className="encounter-status">Os dois Cutties agora se lembram um do outro.</p>
       </div>
     );
   }
@@ -191,7 +191,7 @@ function JoinRoom({ pet }: { pet: Pet }) {
     }
     if (room.pet_id_a === pet.id) {
       setStatus('error');
-      setErrorMsg('seu bichinho não pode se encontrar com ele mesmo');
+      setErrorMsg('seu Cuti não pode se encontrar com ele mesmo');
       return;
     }
 
@@ -206,7 +206,7 @@ function JoinRoom({ pet }: { pet: Pet }) {
       return;
     }
 
-    await notifyEncounter(pet.id, room.pet_a_name ?? 'outro bichinho');
+    await notifyEncounter(pet.id, room.pet_a_name ?? 'outro Cuti');
     setStatus('done');
   }
 
@@ -214,7 +214,7 @@ function JoinRoom({ pet }: { pet: Pet }) {
     return (
       <div className="encounter-result">
         <p className="encounter-result-title">🎉 Encontro realizado!</p>
-        <p className="encounter-status">Os dois bichinhos agora se lembram um do outro.</p>
+        <p className="encounter-status">Os dois Cutties agora se lembram um do outro.</p>
       </div>
     );
   }

@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const content = `Conheceu o bichinho ${other_pet_name} num encontro social.`;
+    const content = `Conheceu o Cuti ${other_pet_name} num encontro social.`;
     const embedding = await embedText(geminiKey, content);
 
     const { error: insertError } = await supabase
