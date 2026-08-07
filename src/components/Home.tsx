@@ -14,6 +14,7 @@ export function Home({ pet }: { pet: Pet }) {
   const [statsError, setStatsError] = useState(false);
   const [pending, setPending] = useState<Action | null>(null);
   const [view, setView] = useState<'home' | 'chat' | 'encounter'>('home');
+  const [actionTrigger, setActionTrigger] = useState<{ action: Action; at: number } | null>(null);
 
   function loadStats() {
     setStatsError(false);
@@ -33,6 +34,7 @@ export function Home({ pet }: { pet: Pet }) {
   async function handleAction(action: Action) {
     if (!stats || pending) return;
     setPending(action);
+    setActionTrigger({ action, at: performance.now() / 1000 });
     const next = applyAction(stats, action);
 
     const { data, error } = await supabase
@@ -85,7 +87,7 @@ export function Home({ pet }: { pet: Pet }) {
         </div>
       </div>
 
-      <CreatureStage pet={pet} stats={stats} />
+      <CreatureStage pet={pet} stats={stats} actionTrigger={actionTrigger} />
 
       {pet.stage !== 'incubacao' && <CareSheet disabled={!stats} pending={pending} onAction={handleAction} />}
     </div>
