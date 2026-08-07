@@ -24,7 +24,7 @@ vínculo com atrito genuíno.
 
 - **Frontend**: React + Vite, PWA (manifest + service worker, instalável no iPhone via "Adicionar à Tela de Início")
 - **Backend/dados**: Supabase (Postgres, Auth, Edge Functions, pg_cron para decay de stats, pgvector para memória)
-- **IA de conversa**: Claude API (prompt dinâmico injetando genoma + stage + memórias relevantes)
+- **IA de conversa**: Google Gemini (`gemini-2.5-flash`, tier gratuito — trocado do Claude API original porque a Anthropic não tem tier grátis persistente pra API, só crédito de trial que expira; decisão tomada na Spec 04) — prompt dinâmico injetando genoma + stage + memórias relevantes
 - **STT**: ElevenLabs Scribe v2 (mesmo vendor do TTS, já em uso no Jarvis)
 - **TTS**: ElevenLabs, modelo `eleven_turbo_v2_5`, mesma lógica de voz já usada no Jarvis
 - **Hospedagem**: a definir na Spec 00 (Vercel ou Netlify são compatíveis com PWA + Supabase)
