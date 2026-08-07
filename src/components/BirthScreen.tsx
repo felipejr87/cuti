@@ -75,7 +75,7 @@ export function BirthScreen({
         stage: 'incubacao',
         genome,
       })
-      .select('id, name, stage, created_at')
+      .select('id, name, stage, created_at, bond_score')
       .single();
 
     if (petError || !pet) {

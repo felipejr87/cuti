@@ -53,6 +53,12 @@
   border-radius: var(--radius-lg);
 }
 
+.home-bond {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
 .home-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

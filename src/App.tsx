@@ -33,7 +33,7 @@ function App() {
     // sem valor real pro teste fechado do MVP.
     supabase
       .from('pets')
-      .select('id, name, stage, created_at, species(name, rarity)')
+      .select('id, name, stage, created_at, bond_score, species(name, rarity)')
       .eq('owner_account_id', session.user.id)
       .limit(1)
       .maybeSingle()

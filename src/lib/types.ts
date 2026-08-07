@@ -16,5 +16,6 @@ export type Pet = {
   name: string;
   stage: Stage;
   created_at: string;
+  bond_score: number;
   species: { name: string; rarity: Rarity } | null;
 };

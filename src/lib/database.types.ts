@@ -41,6 +41,35 @@ export type Database = {
           },
         ];
       };
+      care_log: {
+        Row: {
+          action: string;
+          created_at: string;
+          id: string;
+          pet_id: string;
+        };
+        Insert: {
+          action: string;
+          created_at?: string;
+          id?: string;
+          pet_id: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          id?: string;
+          pet_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'care_log_pet_id_fkey';
+            columns: ['pet_id'];
+            isOneToOne: false;
+            referencedRelation: 'pets';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       conversations: {
         Row: {
           account_id: string;
@@ -303,6 +332,11 @@ export type Database = {
     Functions: {
       advance_pet_stage: { Args: Record<string, never>; Returns: undefined };
       decay_pet_stats: { Args: Record<string, never>; Returns: undefined };
+      update_bond_scores: { Args: Record<string, never>; Returns: undefined };
+      match_memories: {
+        Args: { match_count?: number; match_pet_id: string; query_embedding: string };
+        Returns: { content: string; similarity: number }[];
+      };
     };
     Enums: {
       [_ in never]: never;

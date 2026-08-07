@@ -59,6 +59,7 @@ export function Home({ pet }: { pet: Pet }) {
       .single();
 
     if (!error && data) setStats(data);
+    await supabase.from('care_log').insert({ pet_id: pet.id, action });
     setPending(null);
   }
 
@@ -89,6 +90,8 @@ export function Home({ pet }: { pet: Pet }) {
           <StatBar label="Higiene" value={stats.higiene} colorVar="--color-stat-higiene" />
         </div>
       )}
+
+      <p className="home-bond">💞 Vínculo: {pet.bond_score}</p>
 
       <div className="home-actions">
         {ACTIONS.map(({ action, label }) => (
