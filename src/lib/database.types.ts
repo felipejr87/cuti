@@ -122,6 +122,8 @@ export type Database = {
           created_by_account_id: string;
           expires_at: string;
           id: string;
+          pet_a_name: string | null;
+          pet_b_name: string | null;
           pet_id_a: string;
           pet_id_b: string | null;
           status: string;
@@ -132,6 +134,8 @@ export type Database = {
           created_by_account_id: string;
           expires_at?: string;
           id?: string;
+          pet_a_name?: string | null;
+          pet_b_name?: string | null;
           pet_id_a: string;
           pet_id_b?: string | null;
           status?: string;
@@ -142,6 +146,8 @@ export type Database = {
           created_by_account_id?: string;
           expires_at?: string;
           id?: string;
+          pet_a_name?: string | null;
+          pet_b_name?: string | null;
           pet_id_a?: string;
           pet_id_b?: string | null;
           status?: string;

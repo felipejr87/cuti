@@ -86,6 +86,11 @@
   cursor: default;
 }
 
+.home-social-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
 .home-chat-open {
   padding: var(--space-3) var(--space-5);
   border: none;

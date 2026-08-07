@@ -6,6 +6,7 @@ import { pickFlavorLine } from '../lib/stageFlavor';
 import type { Pet, Stage } from '../lib/types';
 import { StatBar } from './StatBar';
 import { ChatScreen } from './ChatScreen';
+import { EncounterScreen } from './EncounterScreen';
 import './Home.css';
 
 const STAGE_LABEL: Record<Stage, string> = {
@@ -28,7 +29,7 @@ const ACTIONS: { action: Action; label: string }[] = [
 export function Home({ pet }: { pet: Pet }) {
   const [stats, setStats] = useState<PetStats | null>(null);
   const [pending, setPending] = useState<Action | null>(null);
-  const [view, setView] = useState<'home' | 'chat'>('home');
+  const [view, setView] = useState<'home' | 'chat' | 'encounter'>('home');
   const flavorLine = useMemo(() => pickFlavorLine(pet.stage), [pet.stage]);
   const silhouetteOpacity = (STAGE_ORDER.indexOf(pet.stage) + 1) / STAGE_ORDER.length;
 
@@ -65,6 +66,9 @@ export function Home({ pet }: { pet: Pet }) {
 
   if (view === 'chat') {
     return <ChatScreen pet={pet} onBack={() => setView('home')} />;
+  }
+  if (view === 'encounter') {
+    return <EncounterScreen pet={pet} onBack={() => setView('home')} />;
   }
 
   const revealed = pet.stage !== 'incubacao' && pet.species;
@@ -108,9 +112,14 @@ export function Home({ pet }: { pet: Pet }) {
       </div>
 
       {pet.stage !== 'incubacao' && (
-        <button type="button" className="home-chat-open" onClick={() => setView('chat')}>
-          💬 Conversar
-        </button>
+        <div className="home-social-actions">
+          <button type="button" className="home-chat-open" onClick={() => setView('chat')}>
+            💬 Conversar
+          </button>
+          <button type="button" className="home-chat-open" onClick={() => setView('encounter')}>
+            🔗 Encontro
+          </button>
+        </div>
       )}
 
       <button className="home-logout" onClick={() => supabase.auth.signOut()}>
