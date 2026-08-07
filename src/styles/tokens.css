@@ -1,0 +1,60 @@
+:root {
+  /* cor — paleta placeholder, não é arte final (ver CLAUDE.md) */
+  --color-primary: #7a5cf0;
+  --color-primary-hover: #6647d9;
+  --color-secondary: #f0a45c;
+  --color-bg: #12101a;
+  --color-surface: #1d1a29;
+  --color-surface-alt: #2a2638;
+  --color-text: #f2f0f8;
+  --color-text-muted: #a49dc2;
+  --color-border: #352f47;
+  --color-danger: #e0567a;
+
+  /* status do bichinho (Spec 02) */
+  --color-stat-fome: #f0a45c;
+  --color-stat-humor: #7a5cf0;
+  --color-stat-energia: #5cc9f0;
+  --color-stat-higiene: #5cf0a4;
+
+  /* tipografia */
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-size-2xl: 2.25rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --line-height-base: 1.5;
+
+  /* espaçamento */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+
+  /* forma */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-bg: #f7f6fb;
+    --color-surface: #ffffff;
+    --color-surface-alt: #ece9f7;
+    --color-text: #1d1a29;
+    --color-text-muted: #5c5573;
+    --color-border: #ddd8ea;
+
+    color-scheme: light;
+  }
+}
