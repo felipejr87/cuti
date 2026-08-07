@@ -27,13 +27,17 @@ function App() {
 
   useEffect(() => {
     if (!session) return;
+    // Nota: a espécie vem no mesmo payload mesmo durante a incubação —
+    // o "mistério" da Spec 01 é só de UI (Home só mostra se stage !==
+    // 'incubacao'). Esconder de verdade exigiria uma view/RPC própria,
+    // sem valor real pro teste fechado do MVP.
     supabase
       .from('pets')
-      .select('id, name, stage')
+      .select('id, name, stage, created_at, species(name, rarity)')
       .eq('owner_account_id', session.user.id)
       .limit(1)
       .maybeSingle()
-      .then(({ data }) => setPet(data));
+      .then(({ data }) => setPet(data as Pet | null));
   }, [session]);
 
   if (sessionLoading) return null;

@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { rollGenome } from '../lib/genome';
 import { playPlaceholderTone } from '../lib/placeholderSound';
-import type { Species } from '../lib/types';
+import type { Pet, Species } from '../lib/types';
 import './BirthScreen.css';
 
 const CANDIDATE_TONES = [329.63, 392.0, 466.16]; // E4, G4, A#4 — arbitrary, no rarity signal
@@ -19,8 +19,6 @@ function shuffle<T>(items: T[]): T[] {
 
 type Step = 'loading' | 'choosing' | 'confirming' | 'incubating' | 'error';
 
-export type NewbornPet = { id: string; name: string; stage: string };
-
 // Nota (catálogo de espécies): o sorteio "oficial" só puxa das tiers
 // comum+raro — o épico vem depois via reprodução/vínculo alto. O MVP só
 // tem 1 espécie por raridade e ainda não tem reprodução/vínculo, então
@@ -30,7 +28,7 @@ export function BirthScreen({
   onBorn,
 }: {
   ownerAccountId: string;
-  onBorn: (pet: NewbornPet) => void;
+  onBorn: (pet: Pet) => void;
 }) {
   const [step, setStep] = useState<Step>('loading');
   const [candidates, setCandidates] = useState<Species[]>([]);
@@ -38,7 +36,7 @@ export function BirthScreen({
   const [petName, setPetName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [newborn, setNewborn] = useState<NewbornPet | null>(null);
+  const [newborn, setNewborn] = useState<Pet | null>(null);
 
   useEffect(() => {
     supabase
@@ -77,7 +75,7 @@ export function BirthScreen({
         stage: 'incubacao',
         genome,
       })
-      .select('id, name, stage')
+      .select('id, name, stage, created_at')
       .single();
 
     if (petError || !pet) {
@@ -95,7 +93,7 @@ export function BirthScreen({
     }
 
     setSaving(false);
-    setNewborn(pet);
+    setNewborn({ ...pet, species: null } as Pet);
     setStep('incubating');
   }
 

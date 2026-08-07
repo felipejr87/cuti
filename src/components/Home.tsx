@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { applyAction } from '../lib/petStats';
 import type { Action, PetStats } from '../lib/petStats';
-import type { Pet } from '../lib/types';
+import { pickFlavorLine } from '../lib/stageFlavor';
+import type { Pet, Stage } from '../lib/types';
 import { StatBar } from './StatBar';
 import './Home.css';
 
-const STAGE_LABEL: Record<string, string> = {
+const STAGE_LABEL: Record<Stage, string> = {
   incubacao: 'ainda está incubando — a espécie só se revela na eclosão',
   infancia: 'está na infância',
   adolescencia: 'está na adolescência',
   adulto: 'está adulto',
   idoso: 'está idoso',
 };
+
+const STAGE_ORDER: Stage[] = ['incubacao', 'infancia', 'adolescencia', 'adulto', 'idoso'];
 
 const ACTIONS: { action: Action; label: string }[] = [
   { action: 'alimentar', label: '🍎 Alimentar' },
@@ -24,6 +27,8 @@ const ACTIONS: { action: Action; label: string }[] = [
 export function Home({ pet }: { pet: Pet }) {
   const [stats, setStats] = useState<PetStats | null>(null);
   const [pending, setPending] = useState<Action | null>(null);
+  const flavorLine = useMemo(() => pickFlavorLine(pet.stage), [pet.stage]);
+  const silhouetteOpacity = (STAGE_ORDER.indexOf(pet.stage) + 1) / STAGE_ORDER.length;
 
   useEffect(() => {
     supabase
@@ -55,10 +60,20 @@ export function Home({ pet }: { pet: Pet }) {
     setPending(null);
   }
 
+  const revealed = pet.stage !== 'incubacao' && pet.species;
+
   return (
     <div className="home">
+      <div className="home-silhouette" style={{ opacity: silhouetteOpacity }} />
+
       <h1 className="home-title">{pet.name}</h1>
+      {revealed && (
+        <p className="home-species">
+          {pet.species!.name} · {pet.species!.rarity}
+        </p>
+      )}
       <p className="home-subtitle">{STAGE_LABEL[pet.stage] ?? pet.stage}</p>
+      {flavorLine && <p className="home-flavor">"{flavorLine}"</p>}
 
       {stats && (
         <div className="home-stats">

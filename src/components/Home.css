@@ -9,15 +9,36 @@
   text-align: center;
 }
 
+.home-silhouette {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  transition: opacity 0.4s ease;
+}
+
 .home-title {
   margin: 0;
   font-size: var(--font-size-xl);
+}
+
+.home-species {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-secondary);
+  text-transform: capitalize;
 }
 
 .home-subtitle {
   margin: 0 0 var(--space-2);
   color: var(--color-text-muted);
   max-width: 320px;
+}
+
+.home-flavor {
+  margin: 0 0 var(--space-2);
+  font-style: italic;
+  color: var(--color-text-muted);
 }
 
 .home-stats {
