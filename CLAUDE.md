@@ -20,12 +20,12 @@ partir de agora.
 
 ## Escopo travado do MVP (não expandir sem confirmação)
 
-- **1 espécie**: classe Mamíferos, 3 raridades (Nubo comum, Tarsi raro, Ossi épico)
+- **Roster expandido (sinal do Felipe, sessão de arte de espécies)**: 7 espécies jogáveis no sorteio de nascimento — comuns Nubo, Pluma, Gek, Ranu, Bolha; raro Tarsi; épico Ossi. Mais 4 espécies alienígenas lendárias catalogadas (Experimentos, Greys, Mantis, Reptilianos) — existem no banco e têm arte de ovo, mas ficam **fora do sorteio normal** (`BirthScreen.tsx` filtra `rarity != 'lendaria'`) porque as mecânicas de desbloqueio delas (encontro Bluetooth com 3 donos, reprodução por vínculo máximo, 30 dias de cuidado sem falha, evento sazonal) não existem no código — não construir essas mecânicas sem sinal explícito adicional
 - **Sem perda permanente** — negligência deixa o Cuti triste/fechado, não mata
 - **Sem BLE real** — encontro social simulado por código de sala/QR
 - **Sem biometria de voz real** — identidade resolvida por login de conta; voz é conversa (STT+TTS), não reconhecimento de locutor
 - **Sem watch nativo** — só PWA mobile/web nesta fase
-- Qualquer pilar fora dessa lista (Roblox, Steam, reprodução completa, loja com battle pass sazonal, alienígenas, peixes) é fase 2+ — não codar sem sinal explícito do Felipe
+- Qualquer pilar fora dessa lista (Roblox, Steam, reprodução completa, loja com battle pass sazonal) é fase 2+ — não codar sem sinal explícito do Felipe
 
 ## Stack
 

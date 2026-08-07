@@ -15,6 +15,7 @@
   border-radius: 50%;
   background: var(--color-primary);
   transition: opacity 0.4s ease;
+  object-fit: cover;
 }
 
 .home-title {

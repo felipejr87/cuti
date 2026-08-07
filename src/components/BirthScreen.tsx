@@ -3,8 +3,22 @@ import type { FormEvent } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { rollGenome } from '../lib/genome';
 import { playPlaceholderTone } from '../lib/placeholderSound';
+import { slugify } from '../lib/slug';
 import type { Pet, Species } from '../lib/types';
 import './BirthScreen.css';
+
+function EggImage({ species, className }: { species: Species; className: string }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return <div className={className} />;
+  return (
+    <img
+      className={className}
+      src={`/species/${slugify(species.name)}-egg.png`}
+      alt={`ovo de ${species.name}`}
+      onError={() => setBroken(true)}
+    />
+  );
+}
 
 const CANDIDATE_TONES = [329.63, 392.0, 466.16]; // E4, G4, A#4 — arbitrary, no rarity signal
 
@@ -19,10 +33,9 @@ function shuffle<T>(items: T[]): T[] {
 
 type Step = 'loading' | 'choosing' | 'confirming' | 'incubating' | 'error';
 
-// Nota (catálogo de espécies): o sorteio "oficial" só puxa das tiers
-// comum+raro — o épico vem depois via reprodução/vínculo alto. O MVP só
-// tem 1 espécie por raridade e ainda não tem reprodução/vínculo, então
-// mantemos as 3 sempre no sorteio pra não deixar o Ossi inatingível.
+// Nota (catálogo de espécies): raridade 'lendaria' (classe alienígena) fica
+// de fora do sorteio de nascimento — essas espécies só existem catalogadas
+// por enquanto, sem mecânica de desbloqueio implementada ainda.
 export function BirthScreen({
   ownerAccountId,
   onBorn,
@@ -42,6 +55,7 @@ export function BirthScreen({
     supabase
       .from('species')
       .select('id, name, rarity, base_traits')
+      .neq('rarity', 'lendaria')
       .then(({ data, error }) => {
         if (error || !data || data.length === 0) {
           setError(error?.message ?? 'Nenhuma espécie encontrada.');
@@ -115,7 +129,7 @@ export function BirthScreen({
         <div className="candidate-grid">
           {candidates.map((species, i) => (
             <div className="candidate-card" key={species.id}>
-              <div className="candidate-silhouette" />
+              <EggImage species={species} className="candidate-silhouette" />
               <button
                 type="button"
                 className="candidate-sound"
@@ -137,7 +151,7 @@ export function BirthScreen({
     return (
       <div className="birth-screen">
         <div className="confirm-card">
-          <div className="candidate-silhouette candidate-silhouette--large" />
+          <EggImage species={chosen} className="candidate-silhouette candidate-silhouette--large" />
           <p className="confirm-warning">Essa escolha é definitiva — sem re-roll.</p>
           <form className="confirm-form" onSubmit={handleConfirm}>
             <label className="confirm-field">
@@ -166,11 +180,11 @@ export function BirthScreen({
     );
   }
 
-  if (step === 'incubating' && newborn) {
+  if (step === 'incubating' && newborn && chosen) {
     return (
       <div className="birth-screen">
         <div className="reveal-card">
-          <div className="candidate-silhouette candidate-silhouette--large" />
+          <EggImage species={chosen} className="candidate-silhouette candidate-silhouette--large" />
           <h1 className="reveal-name">{newborn.name}</h1>
           <p className="reveal-pet-name">está incubando… a espécie só se revela na eclosão.</p>
           <button type="button" className="reveal-continue" onClick={() => onBorn(newborn)}>

@@ -3,11 +3,26 @@ import { supabase } from '../lib/supabaseClient';
 import { applyAction } from '../lib/petStats';
 import type { Action, PetStats } from '../lib/petStats';
 import { pickFlavorLine } from '../lib/stageFlavor';
+import { slugify } from '../lib/slug';
 import type { Pet, Stage } from '../lib/types';
 import { StatBar } from './StatBar';
 import { ChatScreen } from './ChatScreen';
 import { EncounterScreen } from './EncounterScreen';
 import './Home.css';
+
+function PetPortrait({ speciesName, opacity }: { speciesName: string; opacity: number }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return <div className="home-silhouette" style={{ opacity }} />;
+  return (
+    <img
+      className="home-silhouette"
+      style={{ opacity }}
+      src={`/species/${slugify(speciesName)}.png`}
+      alt={speciesName}
+      onError={() => setBroken(true)}
+    />
+  );
+}
 
 const STAGE_LABEL: Record<Stage, string> = {
   incubacao: 'ainda está incubando — a espécie só se revela na eclosão',
@@ -82,7 +97,11 @@ export function Home({ pet }: { pet: Pet }) {
 
   return (
     <div className="home">
-      <div className="home-silhouette" style={{ opacity: silhouetteOpacity }} />
+      {revealed ? (
+        <PetPortrait speciesName={pet.species!.name} opacity={silhouetteOpacity} />
+      ) : (
+        <div className="home-silhouette" style={{ opacity: silhouetteOpacity }} />
+      )}
 
       <h1 className="home-title">{pet.name}</h1>
       {revealed && (
