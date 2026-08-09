@@ -13,23 +13,52 @@ const POSTURE_TILT: Record<Behavior['posture'], number> = {
   slumped: 0.22,
 };
 
-function reactionOffset(reaction: Reaction, now: number) {
+type Offset = { scale: number; posY: number; rotX: number; rotY: number; rotZ: number };
+
+function reactionOffset(reaction: Reaction, now: number): Offset | null {
   if (!reaction) return null;
+  const duration = REACTION_DURATION[reaction.kind];
   const elapsed = now - reaction.at;
-  if (elapsed < 0 || elapsed > REACTION_DURATION) return null;
-  const p = 1 - elapsed / REACTION_DURATION; // 1 -> 0 ao longo da reação
+  if (elapsed < 0 || elapsed > duration) return null;
+  const p = 1 - elapsed / duration; // 1 -> 0 ao longo da reação
 
   switch (reaction.kind) {
     case 'tap':
-      return { scale: 1 + p * 0.08, posY: 0, rotX: 0, rotY: 0 };
+      return { scale: 1 + p * 0.1, posY: 0, rotX: 0, rotY: Math.sin(elapsed * 20) * 0.08 * p, rotZ: 0 };
     case 'alimentar':
-      return { scale: 1, posY: 0, rotX: Math.sin(elapsed * 18) * 0.18 * p, rotY: 0 };
+      // acena a cabeça pra frente/baixo repetidamente, como uma mordida
+      return {
+        scale: 1,
+        posY: 0,
+        rotX: Math.sin(elapsed * 14) * 0.22 * p + 0.1 * p,
+        rotY: 0,
+        rotZ: 0,
+      };
     case 'brincar':
-      return { scale: 1, posY: Math.abs(Math.sin(elapsed * 10)) * 0.22 * p, rotX: 0, rotY: Math.sin(elapsed * 6) * 0.12 * p };
+      // pulo animado com giro leve — a reação mais "divertida" das quatro
+      return {
+        scale: 1 + Math.abs(Math.sin(elapsed * 8)) * 0.06 * p,
+        posY: Math.abs(Math.sin(elapsed * 9)) * 0.3 * p,
+        rotX: 0,
+        rotY: Math.sin(elapsed * 5) * 0.4 * p,
+        rotZ: Math.sin(elapsed * 7) * 0.12 * p,
+      };
     case 'limpar':
-      return { scale: 1, posY: 0, rotX: 0, rotY: Math.sin(elapsed * 30) * 0.22 * p };
-    case 'descansar':
-      return { scale: 1 - p * 0.06, posY: -p * 0.05, rotX: p * 0.15, rotY: 0 };
+      return {
+        scale: 1,
+        posY: Math.abs(Math.sin(elapsed * 16)) * 0.05 * p,
+        rotX: 0,
+        rotY: Math.sin(elapsed * 26) * 0.26 * p,
+        rotZ: 0,
+      };
+    case 'descansar': {
+      // desce rápido até "deitado", segura a postura, e só volta a levantar
+      // nos últimos instantes da janela — precisa ler como sono, não um blip
+      const settleIn = Math.min(1, elapsed / 0.6);
+      const wakeUp = elapsed > duration - 0.8 ? (elapsed - (duration - 0.8)) / 0.8 : 0;
+      const amount = settleIn * (1 - wakeUp);
+      return { scale: 1 - amount * 0.1, posY: -amount * 0.15, rotX: amount * 1.1, rotY: 0, rotZ: 0 };
+    }
     default:
       return null;
   }
@@ -55,7 +84,7 @@ function Model({ slug, behavior, reaction }: { slug: string; behavior: Behavior;
     const r = reactionOffset(reaction, state.clock.elapsedTime);
 
     group.position.y = Math.sin(t * 1.6) * bob + (r?.posY ?? 0);
-    group.rotation.z = Math.sin(t * 0.8) * 0.03 + POSTURE_TILT[behavior.posture];
+    group.rotation.z = Math.sin(t * 0.8) * 0.03 + POSTURE_TILT[behavior.posture] + (r?.rotZ ?? 0);
     group.rotation.x = POSTURE_TILT[behavior.posture] * 0.5 + (r?.rotX ?? 0);
     group.rotation.y = r?.rotY ?? 0;
     group.scale.setScalar(r?.scale ?? 1);

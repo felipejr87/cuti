@@ -66,6 +66,37 @@
   100% { opacity: 0; }
 }
 
+.creature-emote {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.4rem;
+  pointer-events: none;
+  z-index: 5;
+  animation-name: creature-emote-float;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+.creature-emote--hold {
+  animation-name: creature-emote-pulse;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes creature-emote-float {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.6); }
+  15% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1.15); }
+  70% { opacity: 1; transform: translateX(-50%) translateY(-32px) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-48px) scale(0.9); }
+}
+
+@keyframes creature-emote-pulse {
+  0%, 100% { opacity: 0; transform: translateX(-50%) translateY(0) scale(0.9); }
+  12%, 88% { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(1); }
+  50% { opacity: 0.6; transform: translateX(-50%) translateY(-10px) scale(1.05); }
+}
+
 .creature-critical-alert {
   position: absolute;
   top: 12%;
